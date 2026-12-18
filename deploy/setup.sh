@@ -21,3 +21,14 @@ sudo apt install -y nodejs
 echo "Node.js version: $(node -v)"
 echo "npm version: $(npm -v)"
 
+# --- Install PostgreSQL ---
+echo "📦 Installing PostgreSQL..."
+sudo apt install -y postgresql postgresql-contrib
+
+# --- Install Nginx ---
+echo "📦 Installing Nginx..."
+sudo apt install -y nginx
+
+# --- Install PM2 (process manager) ---
+echo "📦 Installing PM2..."
+sudo npm install -g pm2
