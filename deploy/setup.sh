@@ -13,3 +13,11 @@ echo "==========================================="
 echo "📦 Updating system packages..."
 sudo apt update && sudo apt upgrade -y
 
+# --- Install Node.js 20.x ---
+echo "📦 Installing Node.js 20.x..."
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+
+echo "Node.js version: $(node -v)"
+echo "npm version: $(npm -v)"
+
