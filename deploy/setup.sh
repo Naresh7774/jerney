@@ -44,3 +44,52 @@ GRANT ALL ON SCHEMA public TO jerney_user;
 EOF
 
 echo "✅ PostgreSQL configured"
+
+# --- Set up project directory ---
+echo "📁 Setting up project..."
+sudo mkdir -p /var/www/jerney
+sudo chown -R $USER:$USER /var/www/jerney
+
+# Copy project files (assumes you've transferred them to ~/Jerney)
+cp -r ~/Jerney/* /var/www/jerney/
+
+# --- Install backend dependencies ---
+echo "📦 Installing backend dependencies..."
+cd /var/www/jerney/backend
+npm install --production
+
+# --- Build frontend ---
+echo "🔨 Building frontend..."
+cd /var/www/jerney/frontend
+npm install
+npm run build
+
+# --- Configure Nginx ---
+echo "🌐 Configuring Nginx..."
+sudo cp /var/www/jerney/deploy/jerney-nginx.conf /etc/nginx/sites-available/jerney
+sudo ln -sf /etc/nginx/sites-available/jerney /etc/nginx/sites-enabled/jerney
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl restart nginx
+sudo systemctl enable nginx
+
+# --- Start backend with PM2 ---
+echo "🚀 Starting backend with PM2..."
+cd /var/www/jerney/backend
+pm2 start src/index.js --name jerney-backend
+pm2 save
+pm2 startup systemd -u $USER --hp /home/$USER | tail -1 | sudo bash
+
+echo ""
+echo "==========================================="
+echo " Jerney is now live!"
+echo "==========================================="
+echo ""
+echo "Access your blog at: http://$(curl -s http://169.254.169.254/latest/meta-data/public-ipv4 2>/dev/null || echo '<your-ec2-public-ip>')"
+echo ""
+echo "Useful commands:"
+echo "  pm2 status          - Check backend status"
+echo "  pm2 logs            - View backend logs"
+echo "  pm2 restart all     - Restart backend"
+echo "  sudo systemctl restart nginx - Restart Nginx"
+echo ""
